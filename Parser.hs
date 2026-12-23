@@ -12,3 +12,18 @@ parseRational str = case break (== '/') str of
                             (Just n, Just d) -> if d == 0 then Nothing else Just (n % d)
                             _                -> Nothing
   _                   -> Nothing
+
+parseRow :: String -> Maybe [Rational]
+parseRow str = sequence (map parseRational (words str))
+
+parseSize :: String -> Maybe Int
+parseSize s = case (readMaybe s :: Maybe Int) of
+                Just s | s > 0 -> Just s
+                _              -> Nothing
+
+parseRowOf :: Int -> String -> Either String [Rational]
+parseRowOf s str = case parseRow str of
+                    Nothing  -> Left "Use whole numbers or fractions."
+                    Just row
+                     | length row == s -> Right row
+                     | otherwise       -> Left ("Expected " ++ show s ++ " numbers but got " ++ show (length row))
