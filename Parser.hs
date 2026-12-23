@@ -23,7 +23,7 @@ parseSize s = case (readMaybe s :: Maybe Int) of
 
 parseRowOf :: Int -> String -> Either String [Rational]
 parseRowOf s str = case parseRow str of
-                    Nothing  -> Left "Use whole numbers or fractions."
+                    Nothing  -> Left "Use whole numbers or fractions, separated by spaces, e.g. 1 1/2 -3"
                     Just row
                      | length row == s -> Right row
                      | otherwise       -> Left ("Expected " ++ show s ++ " numbers but got " ++ show (length row))

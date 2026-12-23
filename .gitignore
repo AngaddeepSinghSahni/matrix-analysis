@@ -1,0 +1,12 @@
+# Haskell build output
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o
+dist-newstyle/
+.stack-work/
+Main.hs
+
+# Editor / OS
+.vscode/
+.DS_Store

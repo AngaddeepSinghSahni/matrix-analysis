@@ -12,6 +12,7 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 
 ## What it can do right now (Tier 1)
 
+- **Enter a matrix in the terminal** (whole numbers, negatives and fractions like `1/2`), with clear errors and another go if the input is bad
 - Elementary row operations: swap, scale, add a multiple of a row
 - **Row echelon form (REF)** and **reduced row echelon form (RREF)**
 - Step-by-step log of every row operation, replayed with the matrix after each step
@@ -25,11 +26,21 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 
 You need [GHC](https://www.haskell.org/ghcup/) installed.
 
+To enter your own matrix and see its RREF:
+
 ```
-ghci RowReduction.hs
+runghc Main.hs
 ```
 
-Then try, for example:
+Type each row on its own line with spaces between the numbers, e.g. `1 1/2 -3`.
+
+To try the other functions, load them in ghci:
+
+```
+ghci MatrixOps.hs
+```
+
+Then, for example:
 
 ```haskell
 rref [[1,2],[3,4]]
@@ -38,16 +49,17 @@ inverse [[1,2],[3,4]]
 rank [[1,2,3],[2,4,6]]
 ```
 
-(Results print as `Rational`s, e.g. `1 % 2` means 1/2. Nicer printing is on the to-do list.)
+(In ghci, results print as `Rational`s, e.g. `1 % 2` means 1/2.)
 
 ## Roadmap
 
 ### Next up
 - [x] Skip logging no-op steps (e.g. scaling a row by 1)
+- [x] Terminal input: ask for the size and each row, and re-ask on bad input
 - [ ] `freeColumns`, to explain why columns are dependent
 - [ ] Return a clear error (`Either String`) instead of `Nothing` when there is no inverse or determinant
 - [ ] A single `Report` type bundling every result, ready to turn into JSON
-- [ ] Neat plain-text printing of matrices and fractions
+- [x] Neat plain-text printing of matrices and fractions
 
 ### Tier 2: a more complete picture of a matrix
 - [ ] Bases for the column space, row space and null space
@@ -93,5 +105,8 @@ rank [[1,2,3],[2,4,6]]
 ```
 RowReduction.hs   Elementary Row operations, REF, RREF
 MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity
+Parser.hs         Turns typed text into fractions, rows and sizes (pure)
+Input.hs          Asks for the matrix in the terminal
+Main.hs           The program: reads a matrix and prints its RREF
 README.md
 ```
