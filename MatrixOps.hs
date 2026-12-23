@@ -34,10 +34,10 @@ totalFactor (s : ss) = stepFactor s * totalFactor ss
 diagonal :: Matrix -> [Rational]
 diagonal matrix = [ (matrix !! i) !! i | (i, row) <- zip [0..] matrix ]
 
-determinant :: Matrix -> Maybe Rational
+determinant :: Matrix -> Either String Rational
 determinant matrix
-  | isSquare matrix = Just ((product (diagonal reduced)) / totalFactor steps)
-  | otherwise       = Nothing
+  | isSquare matrix = Right ((product (diagonal reduced)) / totalFactor steps)
+  | otherwise       = Left "Matrix is not square"
   where
     (reduced, steps) = ref matrix
 
@@ -46,11 +46,11 @@ identity n
   | n <= 0 = []
   | otherwise = [[ if r == c then 1 else 0 | c <- [0 .. n - 1] ] | r <- [0 .. n - 1]]
 
-inverse :: Matrix -> Maybe Matrix
+inverse :: Matrix -> Either String Matrix
 inverse matrix
-  | not (isSquare matrix) = Nothing
-  | leftHalf == identity n = Just rightHalf
-  | otherwise = Nothing
+  | not (isSquare matrix)  = Left "Matrix is not square"
+  | leftHalf == identity n = Right rightHalf
+  | otherwise              = Left "No inverse: The matrix is singular (determinant is 0)"
   where
     n = length matrix
     augmented = zipWith (++) matrix (identity n)
@@ -79,3 +79,6 @@ rowsIndependent :: Matrix -> Bool
 rowsIndependent matrix = numRows == rank matrix
   where
     numRows = length matrix
+
+freeColumns :: Matrix -> [Int]
+freeColumns matrix = [c | c <- [0 .. numCols matrix - 1], c `notElem` pivotColumns matrix]

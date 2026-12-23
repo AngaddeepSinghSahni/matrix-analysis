@@ -69,12 +69,20 @@ rank [[1,2,3],[2,4,6]]
 - [ ] LU decomposition (with a permutation matrix if needed)
 - [ ] Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, idempotent, nilpotent
 
-### Tier 3: stretch goals
-- [ ] Characteristic polynomial (exact)
+### Tier 3: advanced
+Foundations:
+- [ ] Characteristic polynomial (exact), with a Cayley-Hamilton check
 - [ ] Rational eigenvalues, eigenspaces, algebraic vs geometric multiplicity, diagonalizability
 - [ ] Gram-Schmidt (orthogonal basis, kept exact)
 - [ ] Positive definiteness via leading principal minors
-- [ ] Cayley-Hamilton check
+
+Going further:
+- [ ] Minimal polynomial
+- [ ] Jordan normal form (when all the eigenvalues are rational)
+- [ ] Smith normal form for integer matrices
+- [ ] Irrational real eigenvalues, trapped between two fractions as tightly as you like (Sturm sequences)
+- [ ] Matrices over other fields, such as the integers mod a prime, using a type class
+- [ ] Applications: exact steady states of Markov chains, and error-correcting codes (Hamming codes, mod 2)
 
 ### Testing
 - [ ] Tests file with hand-written cases
