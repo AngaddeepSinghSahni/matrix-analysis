@@ -13,20 +13,21 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 ## What it can do right now (Tier 1)
 
 - **Enter a matrix in the terminal** (whole numbers, negatives and fractions like `1/2`), with clear errors and another go if the input is bad
+- **Full report** on the matrix: size, rank, nullity, pivot and free columns, independence, determinant, RREF and inverse
 - Elementary row operations: swap, scale, add a multiple of a row
 - **Row echelon form (REF)** and **reduced row echelon form (RREF)**
 - Step-by-step log of every row operation, replayed with the matrix after each step
 - Pivot positions, **rank** and **nullity** (rank-nullity theorem)
-- Whether the **columns** or **rows** are linearly independent
+- Whether the **columns** or **rows** are linearly independent, and which columns are free (have no pivot)
 - **Determinant**, computed from the row operations (each swap and scale is tracked)
-- **Inverse**, via augmented row-reducing `[A | I]`
+- **Inverse**, via augmented row-reducing `[A | I]`, with a clear reason when there isn't one
 - Input validation (rejects ragged or empty matrices)
 
 ## Running it
 
 You need [GHC](https://www.haskell.org/ghcup/) installed.
 
-To enter your own matrix and see its RREF:
+To enter your own matrix and get a full report on it:
 
 ```
 runghc Main.hs
@@ -56,9 +57,10 @@ rank [[1,2,3],[2,4,6]]
 ### Next up
 - [x] Skip logging no-op steps (e.g. scaling a row by 1)
 - [x] Terminal input: ask for the size and each row, and re-ask on bad input
-- [ ] `freeColumns`, to explain why columns are dependent
-- [ ] Return a clear error (`Either String`) instead of `Nothing` when there is no inverse or determinant
-- [ ] A single `Report` type bundling every result, ready to turn into JSON
+- [x] `freeColumns`, to explain why columns are dependent
+- [x] Return a clear error (`Either String`) instead of `Nothing` when there is no inverse or determinant
+- [x] A single `Report` type bundling every result, ready to turn into JSON
+- [x] Print the full report in the terminal
 - [x] Neat plain-text printing of matrices and fractions
 
 ### Tier 2: a more complete picture of a matrix
@@ -118,6 +120,8 @@ RowReduction.hs   Elementary Row operations, REF, RREF
 MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity
 Parser.hs         Turns typed text into fractions, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal
-Main.hs           The program: reads a matrix and prints its RREF
+Report.hs         The Report type, and analyse, which fills it in
+Render.hs         Turns a Report into readable text (pure)
+Main.hs           The program: reads a matrix and prints its report
 README.md
 ```

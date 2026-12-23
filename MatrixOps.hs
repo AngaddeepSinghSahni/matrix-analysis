@@ -50,7 +50,7 @@ inverse :: Matrix -> Either String Matrix
 inverse matrix
   | not (isSquare matrix)  = Left "Matrix is not square"
   | leftHalf == identity n = Right rightHalf
-  | otherwise              = Left "No inverse: The matrix is singular (determinant is 0)"
+  | otherwise              = Left "No inverse - The matrix is singular (determinant is 0)"
   where
     n = length matrix
     augmented = zipWith (++) matrix (identity n)

@@ -3,8 +3,9 @@ module Main (main) where
 import Data.Ratio (numerator, denominator)
 import RowReduction
 import Input
+import Report
+import Render
 
--- Prints a matrix with the columns lined up.
 printMatrix :: Matrix -> IO ()
 printMatrix m = mapM_ (putStrLn . unwords . map pad) strs
   where
@@ -12,8 +13,6 @@ printMatrix m = mapM_ (putStrLn . unwords . map pad) strs
     width = maximum (1 : map length (concat strs))
     pad s = replicate (width - length s) ' ' ++ s
 
--- Replays the steps from the original matrix and prints each one
--- followed by the matrix it produced.
 printSteps :: Matrix -> [Step] -> IO ()
 printSteps original steps = do
   putStrLn "Start:"
@@ -29,8 +28,6 @@ printSteps original steps = do
 main :: IO ()
 main = do
   m <- askMatrix
-  let (result, steps) = rref m
-  putStrLn "Matrix:"
-  printMatrix m
-  putStrLn ("\nAfter " ++ show (length steps) ++ " row operations:")
-  printMatrix result
+  case analyse m of
+    Left err -> putStrLn err
+    Right r  -> putStr (renderReport r)
