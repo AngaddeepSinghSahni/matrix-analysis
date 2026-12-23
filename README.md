@@ -96,9 +96,12 @@ rank [[1,2,3],[2,4,6]]
 
 ## What I've learned so far
 
-- Recording each row operation as data (a `Step` type) instead of just doing it, so the same log can be replayed, printed and used for the determinant
-- Using pairs to carry a result and a log through a recursive function
-- Keeping the maths pure and leaving printing and error messages to the outside
+- Saving each row operation as data (a `Step` type) instead of just doing it. I can then use the same list to replay the steps, print them and work out the determinant.
+- Using a pair to carry the matrix and the list of steps through a recursive function together.
+- Using `Maybe` and `Either` for things that can go wrong. `1 % 0` crashes the program, so I check for it and return `Nothing` instead. `Either` is handy when I want to say what the problem was.
+- Building bigger functions out of small ones. Reading a row is just splitting the line, parsing each piece and combining the results.
+- How `IO` works, and why it helps to keep it separate. The parsing functions never touch the terminal, so they're easy to test and I can use them again for the website.
+- Giving a function only some of its arguments. `askRow cols` is still waiting for a row number, so I can run it once for each row.
 
 ## Project layout
 
