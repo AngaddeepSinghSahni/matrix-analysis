@@ -2,6 +2,7 @@ module Render where
 
 import RowReduction
 import Report
+import MatrixOps
 
 showMatrix :: Matrix -> String
 showMatrix m = unlines (map (unwords . map pad) strs)
@@ -9,6 +10,13 @@ showMatrix m = unlines (map (unwords . map pad) strs)
     strs  = map (map showQ) m
     width = maximum (1 : map length (concat strs))
     pad s = replicate (width - length s) ' ' ++ s
+
+showSteps :: Matrix -> [Step] -> String
+showSteps _ []           = "No steps needed.\n"
+showSteps original steps = concat (map showOne (zip steps (drop 1 matrices)))
+  where
+    matrices = scanl (flip applyStep) original steps
+    showOne (step, mat) = describeStep step ++ "\n" ++ showMatrix mat ++ "\n"
 
 yesNo :: Bool -> String
 yesNo b = if b then "yes" else "no"
@@ -20,6 +28,11 @@ showColumns cols = unwords (map show (map (+1) cols))
 showResult :: (a -> String) -> Either String a -> String
 showResult f (Right x)  = f x
 showResult _ (Left err) = err
+
+showInverseSteps :: Report -> String
+showInverseSteps r = case repInverse r of
+  Left _  -> "None, because there's no inverse.\n"
+  Right _ -> showSteps (augment (repMatrix r)) (repRefSteps r ++ repRrefSteps r)
 
 renderReport :: Report -> String
 renderReport r = unlines
@@ -33,8 +46,16 @@ renderReport r = unlines
   , "Rows independent: " ++ yesNo (repRowsIndependent r)
   , "Determinant: " ++ showResult showQ (repDeterminant r)
   , ""
+  , "REF steps:"
+  , showSteps (repMatrix r) (repRefSteps r)
+  , "REF:"
+  , showMatrix (repRef r)
+  , "RREF steps (carrying on from the REF):"
+  , showSteps (repRef r) (repRrefSteps r)
   , "RREF:"
   , showMatrix (repRref r)
+  , "Inverse steps (starting from [A | I]):"
+  , showInverseSteps r
   , "Inverse:"
   , showResult showMatrix (repInverse r)
   ]

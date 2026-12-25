@@ -4,7 +4,10 @@ import RowReduction
 import MatrixOps
 
 data Report = Report
-  { repSize            :: (Int, Int)
+  { repMatrix          :: Matrix
+  , repRef             :: Matrix
+  , repRefSteps        :: [Step]
+  , repSize            :: (Int, Int)
   , repIsSquare        :: Bool
   , repRank            :: Int
   , repNullity         :: Int
@@ -22,7 +25,12 @@ analyse :: Matrix -> Either String Report
 analyse m = do
   _ <- validate m
   return Report
-    { repSize            = matrixSize m
+    { repMatrix          = m
+    , repRef             = refMat
+    , repRefSteps        = refSteps
+    , repRref            = rrefMat
+    , repRrefSteps       = extraSteps
+    , repSize            = matrixSize m
     , repIsSquare        = isSquare m
     , repRank            = rank m
     , repNullity         = nullity m
@@ -32,8 +40,8 @@ analyse m = do
     , repRowsIndependent = rowsIndependent m
     , repDeterminant     = determinant m
     , repInverse         = inverse m
-    , repRref            = reduced
-    , repRrefSteps       = steps
     }
   where
-    (reduced, steps) = rref m
+    (refMat, refSteps)  = ref m
+    (rrefMat, allSteps) = rref m
+    extraSteps          = drop (length refSteps) allSteps

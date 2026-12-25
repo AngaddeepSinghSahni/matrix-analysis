@@ -46,6 +46,9 @@ identity n
   | n <= 0 = []
   | otherwise = [[ if r == c then 1 else 0 | c <- [0 .. n - 1] ] | r <- [0 .. n - 1]]
 
+augment :: Matrix -> Matrix
+augment matrix = zipWith (++) matrix (identity (length matrix))
+
 inverse :: Matrix -> Either String Matrix
 inverse matrix
   | not (isSquare matrix)  = Left "Matrix is not square"
@@ -53,8 +56,7 @@ inverse matrix
   | otherwise              = Left "No inverse - The matrix is singular (determinant is 0)"
   where
     n = length matrix
-    augmented = zipWith (++) matrix (identity n)
-    (reduced, _) = rref augmented
+    (reduced, _) = rref (augment matrix)
     leftHalf  = map (take n) reduced
     rightHalf = map (drop n) reduced
 
