@@ -16,7 +16,7 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 - **Full report** on the matrix: size, rank, nullity, pivot and free columns, independence, determinant, RREF and inverse
 - Elementary row operations: swap, scale, add a multiple of a row
 - **Row echelon form (REF)** and **reduced row echelon form (RREF)**
-- Step-by-step log of every row operation, replayed with the matrix after each step
+- **Step-by-step working** for the REF, RREF and inverse, showing each row operation and the matrix after it
 - Pivot positions, **rank** and **nullity** (rank-nullity theorem)
 - Whether the **columns** or **rows** are linearly independent, and which columns are free (have no pivot)
 - **Determinant**, computed from the row operations (each swap and scale is tracked)
@@ -54,14 +54,24 @@ rank [[1,2,3],[2,4,6]]
 
 ## Roadmap
 
-### Next up
-- [x] Skip logging no-op steps (e.g. scaling a row by 1)
-- [x] Terminal input: ask for the size and each row, and re-ask on bad input
-- [x] `freeColumns`, to explain why columns are dependent
-- [x] Return a clear error (`Either String`) instead of `Nothing` when there is no inverse or determinant
-- [x] A single `Report` type bundling every result, ready to turn into JSON
-- [x] Print the full report in the terminal
-- [x] Neat plain-text printing of matrices and fractions
+### Done
+- **✓** Skip logging no-op steps (e.g. scaling a row by 1)
+- **✓** Terminal input: ask for the size and each row, and re-ask on bad input
+- **✓** `freeColumns`, to explain why columns are dependent
+- **✓** Return a clear error (`Either String`) instead of `Nothing` when there is no inverse or determinant
+- **✓** A single `Report` type bundling every result, ready to turn into JSON
+- **✓** Print the full report in the terminal
+- **✓** Show the steps for the REF, the RREF and the inverse, with the matrix after each one
+- **✓** Neat plain-text printing of matrices and fractions
+
+### Next up: testing
+- [ ] Tests file with hand-written cases
+- [ ] QuickCheck property tests for the main theorems:
+  - `rref` applied twice changes nothing
+  - rank + nullity = number of columns
+  - `A × A⁻¹ = I` whenever the inverse exists
+  - `det(Aᵀ) = det(A)`
+  - rank of `A` equals rank of `Aᵀ`
 
 ### Tier 2: a more complete picture of a matrix
 - [ ] Bases for the column space, row space and null space
@@ -85,15 +95,6 @@ Going further:
 - [ ] Irrational real eigenvalues, trapped between two fractions as tightly as you like (Sturm sequences)
 - [ ] Matrices over other fields, such as the integers mod a prime, using a type class
 - [ ] Applications: exact steady states of Markov chains, and error-correcting codes (Hamming codes, mod 2)
-
-### Testing
-- [ ] Tests file with hand-written cases
-- [ ] QuickCheck property tests for the main theorems:
-  - `rref` applied twice changes nothing
-  - rank + nullity = number of columns
-  - `A × A⁻¹ = I` whenever the inverse exists
-  - `det(Aᵀ) = det(A)`
-  - rank of `A` equals rank of `Aᵀ`
 
 ### Website
 - [ ] Small Haskell web server (Scotty) with one endpoint: matrix in, JSON report out
