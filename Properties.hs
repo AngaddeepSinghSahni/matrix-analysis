@@ -7,6 +7,8 @@ import RowReduction
 import MatrixOps
 import Subspaces
 import Solve
+import Checks
+import LU
 
 -- A random fraction, like -3/4.
 genEntry :: Gen Rational
@@ -101,6 +103,19 @@ prop_solve (a, b) = case solve a b of
     works x   = concat (mulM a (transpose [x])) == b
     rankWithB = rank (transpose (transpose a ++ [b]))
 
+-- PA = LU, with L lower triangular and zeros below the diagonal of U.
+prop_lu :: Matrix -> Bool
+prop_lu m = mulM p m == mulM l u && isLowerTriangular l && zeroWhere (>) u
+  where
+    LU { luP = p, luL = l, luU = u } = lu m
+
+-- The two parts have the right symmetry, and add up to the original.
+prop_splitSymmetric :: Matrix -> Bool
+prop_splitSymmetric m = case splitSymmetric m of
+  Left _       -> False
+  Right (s, k) -> isSymmetric s && isSkewSymmetric k
+                    && zipWith (zipWith (+)) s k == m
+
 main :: IO ()
 main = do
   quickCheck (forAll genMatrix prop_rrefTwice)
@@ -112,3 +127,5 @@ main = do
   quickCheck (forAll genMatrix prop_leftNullSpace)
   quickCheck (forAll genMatrix prop_basesIndependent)
   quickCheck (forAll genSystem prop_solve)
+  quickCheck (forAll genMatrix prop_lu)
+  quickCheck (forAll genSquare prop_splitSymmetric)

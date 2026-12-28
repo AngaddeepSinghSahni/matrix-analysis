@@ -2,7 +2,7 @@
 
 A tool that takes a matrix and tells you everything about it, with all the core maths written in **Haskell** using exact fractions (`Rational`), so there are no rounding errors.
 
-> **Status: work in progress.** The core linear algebra (Tier 1) is done and working in the terminal. The website, tests and more advanced features are planned and listed below.
+> **Status: work in progress.** The core linear algebra (Tiers 1 and 2) is done, tested and working in the terminal. The website and more advanced features are planned and listed below.
 
 I'm a first-year Maths & Computer Science student at the University of Bristol, building this to learn Haskell properly and to apply what I'm learning in linear algebra.
 
@@ -10,7 +10,7 @@ I'm a first-year Maths & Computer Science student at the University of Bristol, 
 
 With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks can quietly give wrong answers. Using `Rational` means `1/3` stays `1/3`, so every result is exactly correct.
 
-## What it can do right now (Tier 1)
+## What it can do right now (Tiers 1 and 2)
 
 - **Enter a matrix in the terminal** (whole numbers, negatives and fractions like `1/2`), with clear errors and another go if the input is bad
 - **Full report** on the matrix: size, rank, nullity, pivot and free columns, independence, determinant, trace, special properties, bases for the four subspaces, RREF and inverse
@@ -83,15 +83,16 @@ runghc Properties.hs
   - `A` times every null space vector is zero, and the same for the left null space
   - the vectors in each basis are independent
   - solutions to `Ax = b` really work, and there are none exactly when adding `b` raises the rank
+  - `PA = LU`, with `L` and `U` triangular
+  - the symmetric and skew-symmetric parts add up to the original matrix
 - **✓** Bases for the column space, row space, null space and left null space
 - **✓** Matrix powers and trace
 - **✓** Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
 - **✓** Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, normal, idempotent, nilpotent
+- **✓** LU decomposition, with a permutation matrix for the row swaps
+- **✓** Splitting a square matrix into symmetric and skew-symmetric parts
 
-### Next up: Tier 2, a more complete picture of a matrix
-- [ ] LU decomposition (with a permutation matrix if needed)
-
-### Tier 3: advanced
+### Next up: Tier 3, advanced
 Foundations:
 - [ ] Characteristic polynomial (exact), with a Cayley-Hamilton check
 - [ ] Rational eigenvalues, eigenspaces, algebraic vs geometric multiplicity, diagonalizability
@@ -141,6 +142,7 @@ RowReduction.hs   Elementary Row operations, REF, RREF
 MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity, Multiplication, Powers, Trace
 Subspaces.hs      Bases for the column, row, null and left null spaces
 Solve.hs          Solves Ax = b
+LU.hs             LU decomposition
 Checks.hs         Checks like symmetric, orthogonal and nilpotent
 Parser.hs         Turns typed text into fractions, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal

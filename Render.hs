@@ -3,6 +3,7 @@ module Render where
 import RowReduction
 import Report
 import MatrixOps
+import LU
 import Data.List (intercalate)
 
 showMatrix :: Matrix -> String
@@ -80,6 +81,17 @@ renderReport r = unlines
   , showInverseSteps r
   , "Inverse:"
   , showResult showMatrix (repInverse r)
+  , "LU decomposition (PA = LU)"
+  , "P:"
+  , showMatrix (luP (repLU r))
+  , "L:"
+  , showMatrix (luL (repLU r))
+  , "U:"
+  , showMatrix (luU (repLU r))
+  , "Symmetric part:"
+  , showResult (showMatrix . fst) (repSplit r)
+  , "Skew-symmetric part:"
+  , showResult (showMatrix . snd) (repSplit r)
   ]
   where
     (rows, cols) = repSize r

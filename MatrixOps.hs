@@ -102,3 +102,11 @@ powerM n m
   where
     go 0 = identity (numCols m)
     go k = mulM m (go (k-1))
+
+-- Splits a square matrix into its symmetric and skew-symmetric parts.
+splitSymmetric :: Matrix -> Either String (Matrix, Matrix)
+splitSymmetric m
+  | isSquare m = Right (combine (\x y -> (x + y)/2), combine (\x y -> (x - y)/2))
+  | otherwise  = Left "Matrix is not square"
+  where
+    combine f = zipWith (zipWith f) m (transpose m)

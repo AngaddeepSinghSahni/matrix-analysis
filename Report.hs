@@ -4,6 +4,7 @@ import RowReduction
 import MatrixOps
 import Subspaces
 import Checks
+import LU
 
 data Report = Report
   { repMatrix          :: Matrix
@@ -25,6 +26,8 @@ data Report = Report
   , repNullSpace       :: [[Rational]]
   , repLeftNullSpace   :: [[Rational]]
   , repInverse         :: Either String Matrix
+  , repLU              :: LU
+  , repSplit           :: Either String (Matrix, Matrix)   -- symmetric, skew-symmetric
   , repRref            :: Matrix
   , repRrefSteps       :: [Step]
   } deriving Show
@@ -47,6 +50,8 @@ analyse m = do
     , repColsIndependent = columnsIndependent m
     , repRowsIndependent = rowsIndependent m
     , repDeterminant     = determinant m
+    , repLU              = lu m
+    , repSplit           = splitSymmetric m
     , repTrace           = trace m
     , repProperties      = properties m
     , repColumnSpace     = columnSpace m
