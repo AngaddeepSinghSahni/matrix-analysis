@@ -47,10 +47,15 @@ showQ q
   | denominator q == 1 = show (numerator q)
   | otherwise          = show (numerator q) ++ "/" ++ show (denominator q)
 
+showImaginary :: Rational -> String
+showImaginary 1    = "i"
+showImaginary (-1) = "-i"
+showImaginary b    = showQ b ++ "i"
+
 -- A complex number as text, like 3, 2i or 1/2-3i (no spaces).
 showComplex :: Complex -> String
 showComplex (Complex a b)
   | b == 0    = showQ a
-  | a == 0    = showQ b ++ "i"
-  | b > 0     = showQ a ++ "+" ++ showQ b ++ "i"
-  | otherwise = showQ a ++ showQ b ++ "i"
+  | a == 0    = showImaginary b
+  | b > 0     = showQ a ++ "+" ++ showImaginary b
+  | otherwise = showQ a ++ showImaginary b

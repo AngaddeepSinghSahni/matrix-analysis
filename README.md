@@ -1,6 +1,6 @@
 # Matrix Explorer
 
-A tool that takes a matrix and tells you everything about it, with all the core maths written in **Haskell** using exact fractions (`Rational`), so there are no rounding errors.
+A tool that takes a matrix and tells you everything about it, with all the core maths written in **Haskell** using exact fractions, so there are no rounding errors. It works with complex numbers too.
 
 > **Status: work in progress.** The core linear algebra (Tiers 1 and 2) is done, tested and working in the terminal. The website and more advanced features are planned and listed below.
 
@@ -13,7 +13,7 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 ## What it can do right now
 
 **Tier 1: the core**
-- **Enter a matrix in the terminal** (whole numbers, negatives and fractions like `1/2`), with clear errors and another go if the input is bad
+- **Enter a matrix in the terminal** (whole numbers, fractions like `1/2` and complex numbers like `1/2-3i`), with clear errors and another go if the input is bad
 - **Full report** on the matrix, covering everything below
 - Elementary row operations: swap, scale, add a multiple of a row
 - **Row echelon form (REF)** and **reduced row echelon form (RREF)**
@@ -104,11 +104,12 @@ runghc Properties.hs
   - solutions to `Ax = b` really work, and there are none exactly when adding `b` raises the rank
   - `PA = LU`, with `L` and `U` triangular
   - the symmetric and skew-symmetric parts add up to the original matrix
+  - showing a complex number and reading it back gives the same number
 
 ### Tier 3: advanced (next up)
-Complex numbers:
-- [ ] Exact complex entries like `1/2 + 3i`, where both parts are fractions
-- [ ] The adjoint (conjugate transpose), and checks for Hermitian and unitary matrices
+Complex numbers (done):
+- **✓** Exact complex entries like `1/2-3i`, where both parts are fractions
+- **✓** The adjoint (conjugate transpose), and checks for Hermitian and unitary matrices
 
 Eigenvalues:
 - [ ] Characteristic polynomial (exact), with a Cayley-Hamilton check
@@ -151,6 +152,7 @@ Maybe later:
 - How `IO` works, and why it helps to keep it separate. The parsing functions never touch the terminal, so they're easy to test and I can use them again for the website.
 - Giving a function only some of its arguments. `askRow cols` is still waiting for a row number, so I can run it once for each row.
 - Testing with random inputs. I don't know the right answer for a random matrix, so I test rules that should always be true, like `A × A⁻¹ = I`. My first property failed because the test was wrong, not the code.
+- Type classes. Once I told Haskell how to add, multiply and divide my own complex number type, the row reduction code worked on it without changing the logic.
 
 ## Project layout
 
@@ -161,7 +163,8 @@ Subspaces.hs      Bases for the column, row, null and left null spaces
 Solve.hs          Solves Ax = b
 LU.hs             LU decomposition
 Checks.hs         Checks like symmetric, orthogonal and nilpotent
-Parser.hs         Turns typed text into fractions, rows and sizes (pure)
+Complex.hs        Exact complex numbers
+Parser.hs         Turns typed text into numbers, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal
 Report.hs         The Report type, and analyse, which fills it in
 Render.hs         Turns a Report into readable text (pure)
