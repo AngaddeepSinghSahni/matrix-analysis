@@ -5,6 +5,7 @@ import Data.Ratio ((%))
 import Test.QuickCheck
 import RowReduction
 import MatrixOps
+import Subspaces
 
 -- A random fraction, like -3/4.
 genEntry :: Gen Rational
@@ -58,6 +59,25 @@ prop_inverseExists m = case inverse m of
   Left _  -> determinant m == Right 0
   Right inv -> determinant m /= Right 0
 
+-- A times any vector in the null space is zero.
+prop_nullSpace :: Matrix -> Bool
+prop_nullSpace m = all isZero [ mulM m (transpose [v]) | v <- nullSpace m ]
+  where
+    isZero = all (all (== 0))
+
+-- Any vector in the left null space times A is zero.
+prop_leftNullSpace :: Matrix -> Bool
+prop_leftNullSpace m = all isZero [ mulM [v] m | v <- leftNullSpace m ]
+  where
+    isZero = all (all (== 0))
+
+-- The vectors in each basis are independent.
+prop_basesIndependent :: Matrix -> Bool
+prop_basesIndependent m =
+  all independent [columnSpace m, rowSpace m, nullSpace m, leftNullSpace m]
+  where
+    independent vs = rank vs == length vs
+
 main :: IO ()
 main = do
   quickCheck (forAll genMatrix prop_rrefTwice)
@@ -65,3 +85,6 @@ main = do
   quickCheck (forAll genSquare prop_detTranspose)
   quickCheck (forAll genSquare prop_inverse)
   quickCheck (forAll genSquare prop_inverseExists)
+  quickCheck (forAll genMatrix prop_nullSpace)
+  quickCheck (forAll genMatrix prop_leftNullSpace)
+  quickCheck (forAll genMatrix prop_basesIndependent)

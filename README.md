@@ -80,12 +80,13 @@ runghc Properties.hs
   - `det(Aᵀ) = det(A)`
   - `A × A⁻¹ = I` whenever the inverse exists
   - there is an inverse exactly when the determinant isn't 0
+  - `A` times every null space vector is zero, and the same for the left null space
+  - the vectors in each basis are independent
+- **✓** Bases for the column space, row space, null space and left null space
+- **✓** Matrix powers and trace
 
 ### Next up: Tier 2, a more complete picture of a matrix
-- [ ] Bases for the column space, row space and null space
-- [ ] Left null space
 - [ ] Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
-- [ ] Matrix powers and trace
 - [ ] LU decomposition (with a permutation matrix if needed)
 - [ ] Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, idempotent, nilpotent
 
@@ -131,7 +132,8 @@ Going further:
 
 ```
 RowReduction.hs   Elementary Row operations, REF, RREF
-MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity, Multiplication
+MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity, Multiplication, Powers, Trace
+Subspaces.hs      Bases for the column, row, null and left null spaces
 Parser.hs         Turns typed text into fractions, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal
 Report.hs         The Report type, and analyse, which fills it in
