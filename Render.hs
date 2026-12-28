@@ -4,6 +4,7 @@ import RowReduction
 import Report
 import MatrixOps
 import LU
+import Solve
 import Data.List (intercalate)
 
 showMatrix :: Matrix -> String
@@ -38,6 +39,16 @@ showVector v = "(" ++ intercalate ", " (map showQ v) ++ ")"
 showBasis :: [[Rational]] -> String
 showBasis [] = "none (only the zero vector)"
 showBasis vs = intercalate ", " (map showVector vs)
+
+showSolution :: Solution -> String
+showSolution NoSolution         = "No solution."
+showSolution (Unique x)         = "One solution: x = " ++ showVector x
+showSolution (Infinite x basis) =
+  "Infinitely many solutions: x = " ++ showVector x ++ concat (zipWith term [1 ..] basis)
+  where
+    -- Turns the first vector into " + t1(-1, 1)", the second into " + t2(...)".
+    term :: Int -> [Rational] -> String
+    term i v = " + t" ++ show i ++ showVector v
 
 -- The names of the checks that passed.
 showProperties :: [(String, Bool)] -> String

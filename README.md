@@ -10,10 +10,11 @@ I'm a first-year Maths & Computer Science student at the University of Bristol, 
 
 With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks can quietly give wrong answers. Using `Rational` means `1/3` stays `1/3`, so every result is exactly correct.
 
-## What it can do right now (Tiers 1 and 2)
+## What it can do right now
 
+**Tier 1: the core**
 - **Enter a matrix in the terminal** (whole numbers, negatives and fractions like `1/2`), with clear errors and another go if the input is bad
-- **Full report** on the matrix: size, rank, nullity, pivot and free columns, independence, determinant, trace, special properties, bases for the four subspaces, RREF and inverse
+- **Full report** on the matrix, covering everything below
 - Elementary row operations: swap, scale, add a multiple of a row
 - **Row echelon form (REF)** and **reduced row echelon form (RREF)**
 - **Step-by-step working** for the REF, RREF and inverse, showing each row operation and the matrix after it
@@ -22,6 +23,13 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 - **Determinant**, computed from the row operations (each swap and scale is tracked)
 - **Inverse**, via augmented row-reducing `[A | I]`, with a clear reason when there isn't one
 - Input validation (rejects ragged or empty matrices)
+
+**Tier 2: a more complete picture**
+- Bases for the **column space**, **row space**, **null space** and **left null space**
+- **Solving `Ax = b`**, with the general solution when there are infinitely many
+- **LU decomposition** (`PA = LU`)
+- Special properties: symmetric, orthogonal, nilpotent and more
+- Trace, and splitting a square matrix into symmetric and skew-symmetric parts
 
 ## Running it
 
@@ -63,17 +71,30 @@ runghc Properties.hs
 
 ## Roadmap
 
-### Done
+### Tier 1: the core (done)
+- **✓** Row operations, REF and RREF, with every step recorded
+- **✓** Rank, nullity, pivots and independence
+- **✓** Determinant and inverse
 - **✓** Skip logging no-op steps (e.g. scaling a row by 1)
-- **✓** Terminal input: ask for the size and each row, and re-ask on bad input
 - **✓** `freeColumns`, to explain why columns are dependent
 - **✓** Return a clear error (`Either String`) instead of `Nothing` when there is no inverse or determinant
+- **✓** Terminal input: ask for the size and each row, and re-ask on bad input
 - **✓** A single `Report` type bundling every result, ready to turn into JSON
 - **✓** Print the full report in the terminal
 - **✓** Show the steps for the REF, the RREF and the inverse, with the matrix after each one
 - **✓** Neat plain-text printing of matrices and fractions
+
+### Tier 2: a more complete picture of a matrix (done)
+- **✓** Bases for the column space, row space and null space
+- **✓** Left null space
+- **✓** Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
+- **✓** Matrix multiplication, powers, trace
+- **✓** LU decomposition, with a permutation matrix for the row swaps
+- **✓** Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, normal, idempotent, nilpotent
+- **✓** Splitting a square matrix into symmetric and skew-symmetric parts
+
+### Testing (done so far)
 - **✓** Hand-written tests for known answers and bad input
-- **✓** Matrix multiplication
 - **✓** QuickCheck tests, each run on 100 random matrices:
   - `rref` applied twice gives the same result as applying it once
   - rank of `A` equals rank of `Aᵀ`
@@ -85,14 +106,8 @@ runghc Properties.hs
   - solutions to `Ax = b` really work, and there are none exactly when adding `b` raises the rank
   - `PA = LU`, with `L` and `U` triangular
   - the symmetric and skew-symmetric parts add up to the original matrix
-- **✓** Bases for the column space, row space, null space and left null space
-- **✓** Matrix powers and trace
-- **✓** Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
-- **✓** Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, normal, idempotent, nilpotent
-- **✓** LU decomposition, with a permutation matrix for the row swaps
-- **✓** Splitting a square matrix into symmetric and skew-symmetric parts
 
-### Next up: Tier 3, advanced
+### Tier 3: advanced (next up)
 Foundations:
 - [ ] Characteristic polynomial (exact), with a Cayley-Hamilton check
 - [ ] Rational eigenvalues, eigenspaces, algebraic vs geometric multiplicity, diagonalizability

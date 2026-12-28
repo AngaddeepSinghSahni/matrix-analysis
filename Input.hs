@@ -13,18 +13,33 @@ askSize question = do
       putStrLn "Please enter a whole number above 0."
       askSize question
 
-askRow :: Int -> Int -> IO [Rational]
-askRow cols i = do
-  putStrLn ("Row " ++ show i ++ ":")
+-- Asks for a list of numbers, and asks again until there are the right amount.
+askNumbers :: String -> Int -> IO [Rational]
+askNumbers question count = do
+  putStrLn question
   line <- getLine
-  case parseRowOf cols line of
+  case parseRowOf count line of
     Right row -> return row
     Left err  -> do
       putStrLn err
-      askRow cols i
+      askNumbers question count
+
+askRow :: Int -> Int -> IO [Rational]
+askRow cols i = askNumbers ("Row " ++ show i ++ ":") cols
 
 askMatrix :: IO Matrix
 askMatrix = do
   rows <- askSize "How many rows?"
   cols <- askSize "How many columns?"
   mapM (askRow cols) [1 .. rows]
+
+askYesNo :: String -> IO Bool
+askYesNo question = do
+  putStrLn question
+  line <- getLine
+  case line of
+    "y" -> return True
+    "n" -> return False
+    _   -> do
+      putStrLn "Please type y or n."
+      askYesNo question
