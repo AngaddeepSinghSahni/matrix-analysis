@@ -1,0 +1,42 @@
+module Main (main) where
+
+import RowReduction
+import MatrixOps
+import Parser
+
+-- Prints PASS or FAIL, then the test's name.
+check :: String -> Bool -> IO ()
+check name ok = putStrLn ((if ok then "PASS " else "FAIL ") ++ name)
+
+main :: IO ()
+main = do
+  putStrLn "--- Known answers ---"
+  check "rank"              (rank [[1,2],[2,4]] == 1)
+  check "nullity"           (nullity [[1,2],[2,4]] == 1)
+  check "free columns"      (freeColumns [[1,2,3],[2,4,6]] == [1,2])
+  check "determinant"       (determinant [[1,2],[3,4]] == Right (-2))
+  check "inverse"           (inverse [[1,2],[3,4]] == Right [[-2,1],[3/2,-1/2]])
+  check "det with a swap"   (determinant [[0,1],[1,0]] == Right (-1))
+  check "3x3 determinant"   (determinant [[2,0,1],[1,3,2],[1,1,4]] == Right 18)
+  check "rref"              (fst (rref [[1,2],[3,4]]) == identity 2)
+  check "rref of zeros"     (rref [[0,0],[0,0]] == ([[0,0],[0,0]], []))
+  check "pivots skip a col" (pivotColumns [[0,1,2],[0,0,3]] == [1,2])
+  check "dependent columns" (not (columnsIndependent [[1,2],[2,4]]))
+  check "independent rows"  (rowsIndependent [[1,0,2],[0,1,3]])
+  check "singular inverse"  (inverse [[1,2],[2,4]] == Left "No inverse - The matrix is singular (determinant is 0)")
+
+  putStrLn "--- Goofy inputs ---"
+  check "word"              (parseRational "cat" == Nothing)
+  check "nothing typed"     (parseRational "" == Nothing)
+  check "divide by zero"    (parseRational "1/0" == Nothing)
+  check "double slash"      (parseRational "1//2" == Nothing)
+  check "two slashes"       (parseRational "1/2/3" == Nothing)
+  check "just a slash"      (parseRational "/" == Nothing)
+  check "minus on bottom"   (parseRational "1/-2" == Just (-1/2))
+  check "size of zero"      (parseSize "0" == Nothing)
+  check "decimal size"      (parseSize "2.5" == Nothing)
+  check "one bad number"    (parseRow "1 cat 3" == Nothing)
+  check "extra spaces"      (parseRow "  1   2 " == Just [1,2])
+  check "empty row"         (parseRowOf 3 "" == Left "Expected 3 numbers but got 0")
+  check "uneven rows"       (validate [[1,2],[3]] == Left "All rows must have the same number of entries.")
+  check "det not square"    (determinant [[1,2,3],[4,5,6]] == Left "Matrix is not square")
