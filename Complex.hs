@@ -1,8 +1,14 @@
 module Complex where
 
+import Data.Ratio (numerator, denominator)
+
 -- Complex a b means a + bi, where a and b are exact fractions.
 data Complex = Complex Rational Rational
-  deriving (Show, Eq)
+  deriving Eq
+
+-- Makes ghci print complex numbers the way we'd write them.
+instance Show Complex where
+  show = showComplex
 
 i :: Complex
 i = Complex 0 1
@@ -34,3 +40,17 @@ instance Fractional Complex where
       n           = sizeSquared z
 
   fromRational q = Complex q 0
+
+-- A fraction as text, like 3 or 1/2.
+showQ :: Rational -> String
+showQ q
+  | denominator q == 1 = show (numerator q)
+  | otherwise          = show (numerator q) ++ "/" ++ show (denominator q)
+
+-- A complex number as text, like 3, 2i or 1/2-3i (no spaces).
+showComplex :: Complex -> String
+showComplex (Complex a b)
+  | b == 0    = showQ a
+  | a == 0    = showQ b ++ "i"
+  | b > 0     = showQ a ++ "+" ++ showQ b ++ "i"
+  | otherwise = showQ a ++ showQ b ++ "i"

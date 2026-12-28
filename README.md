@@ -58,8 +58,6 @@ inverse [[1,2],[3,4]]
 rank [[1,2,3],[2,4,6]]
 ```
 
-(In ghci, results print as `Rational`s, e.g. `1 % 2` means 1/2.)
-
 ## Running the tests
 
 ```

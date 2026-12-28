@@ -3,6 +3,7 @@ module Checks where
 import Data.List (transpose)
 import RowReduction
 import MatrixOps
+import Complex
 
 -- Is every entry 0 in the positions where the test is True?
 zeroWhere :: (Int -> Int -> Bool) -> Matrix -> Bool
@@ -41,6 +42,20 @@ isNilpotent m = case powerM (length m) m of
   Left _  -> False
   Right p -> all (all (== 0)) p
 
--- A commutes with its transpose.
+-- A commutes with its adjoint.
 isNormal :: Matrix -> Bool
-isNormal m = isSquare m && mulM m (transpose m) == mulM (transpose m) m
+isNormal m = isSquare m && mulM m (adjoint m) == mulM (adjoint m) m
+
+-- The complex versions use the adjoint where the real ones use the transpose.
+isHermitian :: Matrix -> Bool
+isHermitian m = isSquare m && adjoint m == m
+
+isSkewHermitian :: Matrix -> Bool
+isSkewHermitian m = isSquare m && adjoint m == map (map negate) m
+
+isUnitary :: Matrix -> Bool
+isUnitary m = isSquare m && mulM (adjoint m) m == identity (numCols m)
+
+-- Are all the entries real?
+isReal :: Matrix -> Bool
+isReal m = all (all (\(Complex _ b) -> b == 0)) m

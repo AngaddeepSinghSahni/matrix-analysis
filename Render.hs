@@ -1,5 +1,6 @@
 module Render where
 
+import Complex
 import RowReduction
 import Report
 import MatrixOps
@@ -10,7 +11,7 @@ import Data.List (intercalate)
 showMatrix :: Matrix -> String
 showMatrix m = unlines (map (unwords . map pad) strs)
   where
-    strs  = map (map showQ) m
+    strs  = map (map showComplex) m
     width = maximum (1 : map length (concat strs))
     pad s = replicate (width - length s) ' ' ++ s
 
@@ -33,10 +34,10 @@ showResult f (Right x)  = f x
 showResult _ (Left err) = err
 
 -- A vector, like (1, -2, 1/2).
-showVector :: [Rational] -> String
-showVector v = "(" ++ intercalate ", " (map showQ v) ++ ")"
+showVector :: [Complex] -> String
+showVector v = "(" ++ intercalate ", " (map showComplex v) ++ ")"
 
-showBasis :: [[Rational]] -> String
+showBasis :: [[Complex]] -> String
 showBasis [] = "none (only the zero vector)"
 showBasis vs = intercalate ", " (map showVector vs)
 
@@ -47,7 +48,7 @@ showSolution (Infinite x basis) =
   "Infinitely many solutions: x = " ++ showVector x ++ concat (zipWith term [1 ..] basis)
   where
     -- Turns the first vector into " + t1(-1, 1)", the second into " + t2(...)".
-    term :: Int -> [Rational] -> String
+    term :: Int -> [Complex] -> String
     term i v = " + t" ++ show i ++ showVector v
 
 -- The names of the checks that passed.
@@ -71,8 +72,8 @@ renderReport r = unlines
   , "Free columns: " ++ showColumns (repFreeColumns r)
   , "Columns independent: " ++ yesNo (repColsIndependent r)
   , "Rows independent: " ++ yesNo (repRowsIndependent r)
-  , "Determinant: " ++ showResult showQ (repDeterminant r)
-  , "Trace: " ++ showResult showQ (repTrace r)
+  , "Determinant: " ++ showResult showComplex (repDeterminant r)
+  , "Trace: " ++ showResult showComplex (repTrace r)
   , "Properties: " ++ showProperties (repProperties r)
   , ""
   , "Column space basis: " ++ showBasis (repColumnSpace r)

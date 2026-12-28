@@ -1,11 +1,11 @@
 module RowReduction where
-import Data.Ratio
+import Complex
 
-type Matrix = [[Rational]]
+type Matrix = [[Complex]]
 data Step
   = Swap Int Int
-  | Scale Rational Int
-  | AddScaled Rational Int Int
+  | Scale Complex Int
+  | AddScaled Complex Int Int
   deriving (Show, Eq)
 
 numCols :: Matrix -> Int
@@ -19,15 +19,10 @@ applyStep (AddScaled k src dst) m = addScaledRow k src dst m
 
 describeStep :: Step -> String
 describeStep (Swap i j) = "R" ++ show (i + 1) ++ " <-> R" ++ show (j + 1)
-describeStep (Scale k i) = "R" ++ show (i + 1) ++ " -> R" ++ show (i + 1) ++ "(" ++ showQ (k) ++ ")"
-describeStep (AddScaled k src dst) = "R" ++ show (dst + 1) ++ " -> R" ++ show (dst + 1) ++ " + " ++ "(R" ++ show (src + 1) ++ "(" ++ showQ (k) ++ ")" ++ ")"
+describeStep (Scale k i) = "R" ++ show (i + 1) ++ " -> R" ++ show (i + 1) ++ "(" ++ showComplex (k) ++ ")"
+describeStep (AddScaled k src dst) = "R" ++ show (dst + 1) ++ " -> R" ++ show (dst + 1) ++ " + " ++ "(R" ++ show (src + 1) ++ "(" ++ showComplex (k) ++ ")" ++ ")"
 
-showQ :: Rational -> String
-showQ q
-  | denominator q == 1 = show (numerator q)
-  | otherwise          = show (numerator q) ++ "/" ++ show (denominator q)
-
-scale :: Rational -> Int -> Matrix -> Matrix
+scale :: Complex -> Int -> Matrix -> Matrix
 scale k r matrix
   | r < 0 || k == 0 || null rest = matrix
   | otherwise = before ++ map (* k) target : after
@@ -44,7 +39,7 @@ swap r1 r2 matrix
     row1 = matrix !! r1
     row2 = matrix !! r2
 
-replaceRow :: Int -> [Rational] -> Matrix -> Matrix
+replaceRow :: Int -> [Complex] -> Matrix -> Matrix
 replaceRow r newRow matrix 
   | r < 0 || r >= numRows = matrix
   | otherwise = before ++ newRow : after
@@ -53,7 +48,7 @@ replaceRow r newRow matrix
     (before, rest) = splitAt r matrix
     target : after = rest
 
-addScaledRow :: Rational -> Int -> Int -> Matrix -> Matrix
+addScaledRow :: Complex -> Int -> Int -> Matrix -> Matrix
 addScaledRow k src dst matrix
   | src < 0 || src >= numRows || dst < 0 || dst >= numRows || src == dst = matrix
   | otherwise = replaceRow dst (zipWith (+) dstRow scaledSrc) matrix
@@ -81,7 +76,7 @@ pivotStep r c pivotRow (m, steps) = (m2, scaleSteps ++ swapSteps ++ steps)
     scaleSteps = if val == 1 then [] else [Scale (1 / val) r]
     m2         = foldl (flip applyStep) m1 scaleSteps
 
-findLeadingCol :: [Rational] -> Int -> Maybe Int
+findLeadingCol :: [Complex] -> Int -> Maybe Int
 findLeadingCol [] _ = Nothing
 findLeadingCol (x : xs) c
   | x /= 0 = Just c

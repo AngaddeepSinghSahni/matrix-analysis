@@ -3,6 +3,8 @@ module Main (main) where
 import Data.List (transpose)
 import Data.Ratio ((%))
 import Test.QuickCheck
+import Complex
+import Parser
 import RowReduction
 import MatrixOps
 import Subspaces
@@ -11,11 +13,18 @@ import Checks
 import LU
 
 -- A random fraction, like -3/4.
-genEntry :: Gen Rational
-genEntry = do
+genFraction :: Gen Rational
+genFraction = do
   top    <- choose (-5, 5)
   bottom <- choose (1, 4)
   return (top % bottom)
+
+-- A random entry. A third of them are complex, and the rest are real.
+genEntry :: Gen Complex
+genEntry = do
+  a <- genFraction
+  b <- frequency [(2, return 0), (1, genFraction)]
+  return (Complex a b)
 
 -- A random matrix, from 1x1 up to 5x5.
 genMatrix :: Gen Matrix
@@ -38,13 +47,17 @@ genSquare = do
 
 -- A random A and b for solving Ax = b.
 -- Half the time b is A times a random x, so we know there is a solution.
-genSystem :: Gen (Matrix, [Rational])
+genSystem :: Gen (Matrix, [Complex])
 genSystem = do
   a       <- genMatrix
   x       <- vectorOf (numCols a) genEntry
   randomB <- vectorOf (length a) genEntry
   b       <- elements [randomB, concat (mulM a (transpose [x]))]
   return (a, b)
+
+-- Showing a number and then reading it back gives the same number.
+prop_showThenParse :: Complex -> Bool
+prop_showThenParse z = parseComplex (showComplex z) == Just z
 
 -- Doing rref to something already in RREF changes nothing.
 prop_rrefTwice :: Matrix -> Bool
@@ -93,7 +106,7 @@ prop_basesIndependent m =
 
 -- Any solution really does solve Ax = b, and there is no solution
 -- exactly when adding b to the matrix makes the rank go up.
-prop_solve :: (Matrix, [Rational]) -> Bool
+prop_solve :: (Matrix, [Complex]) -> Bool
 prop_solve (a, b) = case solve a b of
   Left _               -> False
   Right NoSolution     -> rankWithB > rank a
@@ -129,3 +142,4 @@ main = do
   quickCheck (forAll genSystem prop_solve)
   quickCheck (forAll genMatrix prop_lu)
   quickCheck (forAll genSquare prop_splitSymmetric)
+  quickCheck (forAll genEntry prop_showThenParse)

@@ -1,5 +1,6 @@
 module Input where
 
+import Complex
 import RowReduction
 import Parser
 
@@ -14,7 +15,7 @@ askSize question = do
       askSize question
 
 -- Asks for a list of numbers, and asks again until there are the right amount.
-askNumbers :: String -> Int -> IO [Rational]
+askNumbers :: String -> Int -> IO [Complex]
 askNumbers question count = do
   putStrLn question
   line <- getLine
@@ -24,7 +25,7 @@ askNumbers question count = do
       putStrLn err
       askNumbers question count
 
-askRow :: Int -> Int -> IO [Rational]
+askRow :: Int -> Int -> IO [Complex]
 askRow cols i = askNumbers ("Row " ++ show i ++ ":") cols
 
 askMatrix :: IO Matrix

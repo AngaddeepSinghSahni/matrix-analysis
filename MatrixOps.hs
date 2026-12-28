@@ -1,5 +1,6 @@
 module MatrixOps where
 import Data.List (transpose)
+import Complex
 import RowReduction
 
 validate :: Matrix -> Either String Matrix
@@ -23,19 +24,19 @@ isRectangular (firstRow : rest) =
 isSquare :: Matrix -> Bool
 isSquare matrix = isRectangular matrix && length matrix == numCols matrix
 
-stepFactor :: Step -> Rational
+stepFactor :: Step -> Complex
 stepFactor (Swap _ _)        = -1
 stepFactor (Scale k _)       = k
 stepFactor (AddScaled _ _ _) = 1
 
-totalFactor :: [Step] -> Rational
+totalFactor :: [Step] -> Complex
 totalFactor []       = 1
 totalFactor (s : ss) = stepFactor s * totalFactor ss
 
-diagonal :: Matrix -> [Rational]
+diagonal :: Matrix -> [Complex]
 diagonal matrix = [ (matrix !! i) !! i | (i, row) <- zip [0..] matrix ]
 
-determinant :: Matrix -> Either String Rational
+determinant :: Matrix -> Either String Complex
 determinant matrix
   | isSquare matrix = Right ((product (diagonal reduced)) / totalFactor steps)
   | otherwise       = Left "Matrix is not square"
@@ -89,7 +90,7 @@ freeColumns matrix = [c | c <- [0 .. numCols matrix - 1], c `notElem` pivotColum
 mulM :: Matrix -> Matrix -> Matrix
 mulM a b = [ [ sum (zipWith (*) row col) | col <- transpose b ] | row <- a ]
 
-trace :: Matrix -> Either String Rational
+trace :: Matrix -> Either String Complex
 trace m
   | isSquare m = Right (sum (diagonal m))
   | otherwise  = Left "Matrix is not square"
@@ -110,3 +111,7 @@ splitSymmetric m
   | otherwise  = Left "Matrix is not square"
   where
     combine f = zipWith (zipWith f) m (transpose m)
+
+-- The adjoint: transpose the matrix, then conjugate every entry.
+adjoint :: Matrix -> Matrix
+adjoint m = map (map conjugate) (transpose m)

@@ -1,5 +1,6 @@
 module Main (main) where
 
+import Complex
 import RowReduction
 import MatrixOps
 import Parser
@@ -62,3 +63,30 @@ main = do
   check "idempotent"        (isIdempotent [[1,0],[0,0]] && not (isIdempotent plain))
   check "nilpotent"         (isNilpotent [[0,1],[0,0]] && not (isNilpotent plain))
   check "not square"        (not (isIdempotent [[1,0]]))
+
+  putStrLn "--- Complex numbers ---"
+  check "i squared"         (i * i == -1)
+  check "multiply"          (Complex 1 2 * Complex 3 4 == Complex (-5) 10)
+  check "divide"            (Complex 1 2 / Complex 3 4 == Complex (11/25) (2/25))
+  check "conjugate"         (conjugate (Complex 1 2) == Complex 1 (-2))
+  check "complex det"       (determinant [[i,1],[1,i]] == Right (-2))
+  check "complex inverse"   (inverse [[i,0],[0,2]] == Right [[-i,0],[0,1/2]])
+  check "show real"         (showComplex (Complex (1/2) 0) == "1/2")
+  check "show complex"      (map showComplex [Complex 0 2, Complex (1/2) 3, Complex (1/2) (-3)] == ["2i","1/2+3i","1/2-3i"])
+  check "Hermitian"         (isHermitian [[2,i],[-i,3]] && not (isHermitian [[2,i],[i,3]]))
+  check "skew-Hermitian"    (isSkewHermitian [[i,2],[-2,0]] && not (isSkewHermitian [[1,2],[-2,0]]))
+  check "unitary"           (isUnitary [[0,i],[i,0]] && not (isUnitary [[1,i],[i,1]]))
+
+  putStrLn "--- Typing complex numbers ---"
+  check "real"              (parseComplex "-1/2" == Just (-1/2))
+  check "just i"            (parseComplex "i" == Just i)
+  check "minus i"           (parseComplex "-i" == Just (-i))
+  check "imaginary"         (parseComplex "-3i" == Just (Complex 0 (-3)))
+  check "both parts"        (parseComplex "1/2-3i" == Just (Complex (1/2) (-3)))
+  check "two plus i"        (parseComplex "2+i" == Just (Complex 2 1))
+  check "two minus i"       (parseComplex "-2-i" == Just (Complex (-2) (-1)))
+  check "i twice"           (parseComplex "2ii" == Nothing)
+  check "i in the middle"   (parseComplex "2i3" == Nothing)
+  check "missing number"    (parseComplex "+i+" == Nothing)
+  check "zero on bottom"    (parseComplex "1+1/0i" == Nothing)
+  check "row of complex"    (parseRow "1 2i 3-i" == Just [1, Complex 0 2, Complex 3 (-1)])

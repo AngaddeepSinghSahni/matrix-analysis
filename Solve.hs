@@ -1,17 +1,18 @@
 module Solve where
 
+import Complex
 import RowReduction
 import MatrixOps
 import Subspaces
 
 data Solution
   = NoSolution
-  | Unique [Rational]                  -- the only solution
-  | Infinite [Rational] [[Rational]]   -- one solution, and a basis for the null space
+  | Unique [Complex]                  -- the only solution
+  | Infinite [Complex] [[Complex]]   -- one solution, and a basis for the null space
   deriving (Show, Eq)
 
 -- Solves Ax = b.
-solve :: Matrix -> [Rational] -> Either String Solution
+solve :: Matrix -> [Complex] -> Either String Solution
 solve a b
   | length a /= length b               = Left "b needs one number for each row of A"
   | n `elem` pivotColumns augmented    = Right NoSolution

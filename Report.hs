@@ -1,5 +1,6 @@
 module Report where
 
+import Complex
 import RowReduction
 import MatrixOps
 import Subspaces
@@ -18,13 +19,13 @@ data Report = Report
   , repFreeColumns     :: [Int]
   , repColsIndependent :: Bool
   , repRowsIndependent :: Bool
-  , repDeterminant     :: Either String Rational
-  , repTrace           :: Either String Rational
+  , repDeterminant     :: Either String Complex
+  , repTrace           :: Either String Complex
   , repProperties      :: [(String, Bool)]
-  , repColumnSpace     :: [[Rational]]
-  , repRowSpace        :: [[Rational]]
-  , repNullSpace       :: [[Rational]]
-  , repLeftNullSpace   :: [[Rational]]
+  , repColumnSpace     :: [[Complex]]
+  , repRowSpace        :: [[Complex]]
+  , repNullSpace       :: [[Complex]]
+  , repLeftNullSpace   :: [[Complex]]
   , repInverse         :: Either String Matrix
   , repLU              :: LU
   , repSplit           :: Either String (Matrix, Matrix)   -- symmetric, skew-symmetric
@@ -66,6 +67,8 @@ analyse m = do
     extraSteps          = drop (length refSteps) allSteps
 
 -- Every check, with its name and whether the matrix passes it.
+-- For real matrices, Hermitian means symmetric and unitary means orthogonal,
+-- so those only get their own line when there are complex entries.
 properties :: Matrix -> [(String, Bool)]
 properties m =
   [ ("diagonal",         isDiagonal m)
@@ -77,4 +80,8 @@ properties m =
   , ("normal",           isNormal m)
   , ("idempotent",       isIdempotent m)
   , ("nilpotent",        isNilpotent m)
+  ] ++ if isReal m then [] else
+  [ ("Hermitian",        isHermitian m)
+  , ("skew-Hermitian",   isSkewHermitian m)
+  , ("unitary",          isUnitary m)
   ]
