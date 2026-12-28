@@ -88,3 +88,17 @@ freeColumns matrix = [c | c <- [0 .. numCols matrix - 1], c `notElem` pivotColum
 
 mulM :: Matrix -> Matrix -> Matrix
 mulM a b = [ [ sum (zipWith (*) row col) | col <- transpose b ] | row <- a ]
+
+trace :: Matrix -> Either String Rational
+trace m
+  | isSquare m = Right (sum (diagonal m))
+  | otherwise  = Left "Matrix is not square"
+
+powerM :: Int -> Matrix -> Either String Matrix
+powerM n m
+  | not (isSquare m) = Left "Matrix is not square"
+  | n < 0            = Left "The power can't be negative"
+  | otherwise        = Right (go n)
+  where
+    go 0 = identity (numCols m)
+    go k = mulM m (go (k-1))
