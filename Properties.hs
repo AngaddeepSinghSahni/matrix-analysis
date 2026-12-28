@@ -20,6 +20,18 @@ genMatrix = do
   cols <- choose (1, 5)
   vectorOf rows (vectorOf cols genEntry)
 
+-- A random square matrix, from 1x1 up to 4x4.
+-- About a third of the time, the last row is 2x the first row,
+-- so we get plenty of matrices with no inverse.
+genSquare :: Gen Matrix
+genSquare = do
+  n        <- choose (1, 4)
+  rows     <- vectorOf n (vectorOf n genEntry)
+  singular <- frequency [(1, return True), (2, return False)]
+  return (if singular
+            then take (n - 1) rows ++ map (map (* 2)) (take 1 rows)
+            else rows)
+
 -- Doing rref to something already in RREF changes nothing.
 prop_rrefTwice :: Matrix -> Bool
 prop_rrefTwice m = fst (rref reduced) == reduced
@@ -28,11 +40,28 @@ prop_rrefTwice m = fst (rref reduced) == reduced
 
 -- A matrix and its transpose have the same rank.
 prop_rankTranspose :: Matrix -> Bool
-prop_rankTranspose m = rank m == rank trans
-  where
-    trans = transpose m
+prop_rankTranspose m = rank m == rank (transpose m)
+
+-- A matrix and its transpose have the same determinant.
+prop_detTranspose :: Matrix -> Bool
+prop_detTranspose m = determinant m == determinant (transpose m)
+
+-- A matrix times its inverse is the identity.
+prop_inverse :: Matrix -> Bool
+prop_inverse m = case inverse m of
+  Left _    -> True
+  Right inv -> mulM m inv == identity (numCols m)
+
+-- There's an inverse exactly when the determinant isn't 0.
+prop_inverseExists :: Matrix -> Bool
+prop_inverseExists m = case inverse m of
+  Left _  -> determinant m == Right 0
+  Right inv -> determinant m /= Right 0
 
 main :: IO ()
 main = do
   quickCheck (forAll genMatrix prop_rrefTwice)
   quickCheck (forAll genMatrix prop_rankTranspose)
+  quickCheck (forAll genSquare prop_detTranspose)
+  quickCheck (forAll genSquare prop_inverse)
+  quickCheck (forAll genSquare prop_inverseExists)

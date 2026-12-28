@@ -1,4 +1,5 @@
 module MatrixOps where
+import Data.List (transpose)
 import RowReduction
 
 validate :: Matrix -> Either String Matrix
@@ -84,3 +85,6 @@ rowsIndependent matrix = numRows == rank matrix
 
 freeColumns :: Matrix -> [Int]
 freeColumns matrix = [c | c <- [0 .. numCols matrix - 1], c `notElem` pivotColumns matrix]
+
+mulM :: Matrix -> Matrix -> Matrix
+mulM a b = [ [ sum (zipWith (*) row col) | col <- transpose b ] | row <- a ]

@@ -52,6 +52,15 @@ rank [[1,2,3],[2,4,6]]
 
 (In ghci, results print as `Rational`s, e.g. `1 % 2` means 1/2.)
 
+## Running the tests
+
+```
+runghc Tests.hs
+runghc Properties.hs
+```
+
+`Tests.hs` checks known answers and bad input. `Properties.hs` checks that theorems hold on random matrices, and needs QuickCheck (`cabal install --lib QuickCheck`).
+
 ## Roadmap
 
 ### Done
@@ -63,21 +72,20 @@ rank [[1,2,3],[2,4,6]]
 - **✓** Print the full report in the terminal
 - **✓** Show the steps for the REF, the RREF and the inverse, with the matrix after each one
 - **✓** Neat plain-text printing of matrices and fractions
-
-### Next up: testing
-- [ ] Tests file with hand-written cases
-- [ ] QuickCheck property tests for the main theorems:
-  - `rref` applied twice changes nothing
-  - rank + nullity = number of columns
-  - `A × A⁻¹ = I` whenever the inverse exists
-  - `det(Aᵀ) = det(A)`
+- **✓** Hand-written tests for known answers and bad input
+- **✓** Matrix multiplication
+- **✓** QuickCheck tests, each run on 100 random matrices:
+  - `rref` applied twice gives the same result as applying it once
   - rank of `A` equals rank of `Aᵀ`
+  - `det(Aᵀ) = det(A)`
+  - `A × A⁻¹ = I` whenever the inverse exists
+  - there is an inverse exactly when the determinant isn't 0
 
-### Tier 2: a more complete picture of a matrix
+### Next up: Tier 2, a more complete picture of a matrix
 - [ ] Bases for the column space, row space and null space
 - [ ] Left null space
 - [ ] Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
-- [ ] Matrix multiplication, powers, trace
+- [ ] Matrix powers and trace
 - [ ] LU decomposition (with a permutation matrix if needed)
 - [ ] Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, idempotent, nilpotent
 
@@ -96,6 +104,10 @@ Going further:
 - [ ] Matrices over other fields, such as the integers mod a prime, using a type class
 - [ ] Applications: exact steady states of Markov chains, and error-correcting codes (Hamming codes, mod 2)
 
+### Project setup
+- [ ] Turn it into a cabal project
+- [ ] Run the tests automatically on every push
+
 ### Website
 - [ ] Small Haskell web server (Scotty) with one endpoint: matrix in, JSON report out
 - [ ] Simple page with a matrix input grid
@@ -113,16 +125,19 @@ Going further:
 - Building bigger functions out of small ones. Reading a row is just splitting the line, parsing each piece and combining the results.
 - How `IO` works, and why it helps to keep it separate. The parsing functions never touch the terminal, so they're easy to test and I can use them again for the website.
 - Giving a function only some of its arguments. `askRow cols` is still waiting for a row number, so I can run it once for each row.
+- Testing with random inputs. I don't know the right answer for a random matrix, so I test rules that should always be true, like `A × A⁻¹ = I`. My first property failed because the test was wrong, not the code.
 
 ## Project layout
 
 ```
 RowReduction.hs   Elementary Row operations, REF, RREF
-MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity
+MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity, Multiplication
 Parser.hs         Turns typed text into fractions, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal
 Report.hs         The Report type, and analyse, which fills it in
 Render.hs         Turns a Report into readable text (pure)
 Main.hs           The program: reads a matrix and prints its report
+Tests.hs          Hand-written tests
+Properties.hs     QuickCheck tests on random matrices
 README.md
 ```
