@@ -92,6 +92,7 @@ renderReport r = unlines
   , showInverseSteps r
   , "Inverse:"
   , showResult showMatrix (repInverse r)
+  , ""
   , "LU decomposition (PA = LU)"
   , "P:"
   , showMatrix (luP (repLU r))
