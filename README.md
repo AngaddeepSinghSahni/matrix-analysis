@@ -108,24 +108,28 @@ runghc Properties.hs
   - the symmetric and skew-symmetric parts add up to the original matrix
 
 ### Tier 3: advanced (next up)
-Foundations:
+Complex numbers:
+- [ ] Exact complex entries like `1/2 + 3i`, where both parts are fractions
+- [ ] The adjoint (conjugate transpose), and checks for Hermitian and unitary matrices
+
+Eigenvalues:
 - [ ] Characteristic polynomial (exact), with a Cayley-Hamilton check
-- [ ] Rational eigenvalues, eigenspaces, algebraic vs geometric multiplicity, diagonalizability
-- [ ] Gram-Schmidt (orthogonal basis, kept exact)
+- [ ] Rational eigenvalues and eigenspaces, and whether the matrix is diagonalizable
 - [ ] Positive definiteness via leading principal minors
 
-Complex matrices:
-- [ ] Exact complex entries like `1/2 + 3i`, where both parts are fractions
-- [ ] The adjoint (conjugate transpose)
-- [ ] Checks: Hermitian, skew-Hermitian, unitary, normal, and whether the columns form an orthonormal basis
+Vectors and geometry:
+- [ ] Gram-Schmidt (orthogonal basis, kept exact)
+- [ ] Projection onto the column space
+- [ ] Least squares: the closest answer when `Ax = b` has no solution
+- [ ] What a 2×2 matrix does to the plane (rotation, reflection, shear and so on)
 
-Going further:
-- [ ] Minimal polynomial
-- [ ] Jordan normal form (when all the eigenvalues are rational)
-- [ ] Smith normal form for integer matrices
-- [ ] Irrational real eigenvalues, trapped between two fractions as tightly as you like (Sturm sequences)
-- [ ] Matrices over other fields, such as the integers mod a prime, using a type class
-- [ ] Applications: exact steady states of Markov chains, and error-correcting codes (Hamming codes, mod 2)
+More tools:
+- [ ] Working with two matrices: add, multiply and solve `AX = B`
+- [ ] Cofactors and the adjugate, as a second way to find the inverse
+
+Maybe later:
+- [ ] Steady states of Markov chains
+- [ ] Matrices over the integers mod a prime
 
 ### Project setup
 - [ ] Turn it into a cabal project
