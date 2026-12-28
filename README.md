@@ -82,11 +82,12 @@ runghc Properties.hs
   - there is an inverse exactly when the determinant isn't 0
   - `A` times every null space vector is zero, and the same for the left null space
   - the vectors in each basis are independent
+  - solutions to `Ax = b` really work, and there are none exactly when adding `b` raises the rank
 - **✓** Bases for the column space, row space, null space and left null space
 - **✓** Matrix powers and trace
+- **✓** Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
 
 ### Next up: Tier 2, a more complete picture of a matrix
-- [ ] Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
 - [ ] LU decomposition (with a permutation matrix if needed)
 - [ ] Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, idempotent, nilpotent
 
@@ -134,6 +135,7 @@ Going further:
 RowReduction.hs   Elementary Row operations, REF, RREF
 MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity, Multiplication, Powers, Trace
 Subspaces.hs      Bases for the column, row, null and left null spaces
+Solve.hs          Solves Ax = b
 Parser.hs         Turns typed text into fractions, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal
 Report.hs         The Report type, and analyse, which fills it in

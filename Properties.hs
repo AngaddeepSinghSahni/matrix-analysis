@@ -6,6 +6,7 @@ import Test.QuickCheck
 import RowReduction
 import MatrixOps
 import Subspaces
+import Solve
 
 -- A random fraction, like -3/4.
 genEntry :: Gen Rational
@@ -32,6 +33,16 @@ genSquare = do
   return (if singular
             then take (n - 1) rows ++ map (map (* 2)) (take 1 rows)
             else rows)
+
+-- A random A and b for solving Ax = b.
+-- Half the time b is A times a random x, so we know there is a solution.
+genSystem :: Gen (Matrix, [Rational])
+genSystem = do
+  a       <- genMatrix
+  x       <- vectorOf (numCols a) genEntry
+  randomB <- vectorOf (length a) genEntry
+  b       <- elements [randomB, concat (mulM a (transpose [x]))]
+  return (a, b)
 
 -- Doing rref to something already in RREF changes nothing.
 prop_rrefTwice :: Matrix -> Bool
@@ -78,6 +89,18 @@ prop_basesIndependent m =
   where
     independent vs = rank vs == length vs
 
+-- Any solution really does solve Ax = b, and there is no solution
+-- exactly when adding b to the matrix makes the rank go up.
+prop_solve :: (Matrix, [Rational]) -> Bool
+prop_solve (a, b) = case solve a b of
+  Left _               -> False
+  Right NoSolution     -> rankWithB > rank a
+  Right (Unique x)     -> works x && rankWithB == rank a
+  Right (Infinite x _) -> works x && rankWithB == rank a
+  where
+    works x   = concat (mulM a (transpose [x])) == b
+    rankWithB = rank (transpose (transpose a ++ [b]))
+
 main :: IO ()
 main = do
   quickCheck (forAll genMatrix prop_rrefTwice)
@@ -88,3 +111,4 @@ main = do
   quickCheck (forAll genMatrix prop_nullSpace)
   quickCheck (forAll genMatrix prop_leftNullSpace)
   quickCheck (forAll genMatrix prop_basesIndependent)
+  quickCheck (forAll genSystem prop_solve)
