@@ -13,7 +13,7 @@ With decimals, `0.1 + 0.2` isn't exactly `0.3`, and rank or independence checks 
 ## What it can do right now (Tier 1)
 
 - **Enter a matrix in the terminal** (whole numbers, negatives and fractions like `1/2`), with clear errors and another go if the input is bad
-- **Full report** on the matrix: size, rank, nullity, pivot and free columns, independence, determinant, RREF and inverse
+- **Full report** on the matrix: size, rank, nullity, pivot and free columns, independence, determinant, trace, special properties, bases for the four subspaces, RREF and inverse
 - Elementary row operations: swap, scale, add a multiple of a row
 - **Row echelon form (REF)** and **reduced row echelon form (RREF)**
 - **Step-by-step working** for the REF, RREF and inverse, showing each row operation and the matrix after it
@@ -86,10 +86,10 @@ runghc Properties.hs
 - **✓** Bases for the column space, row space, null space and left null space
 - **✓** Matrix powers and trace
 - **✓** Solving `Ax = b`: unique, none, or infinitely many solutions, with the general solution
+- **✓** Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, normal, idempotent, nilpotent
 
 ### Next up: Tier 2, a more complete picture of a matrix
 - [ ] LU decomposition (with a permutation matrix if needed)
-- [ ] Checks: symmetric, skew-symmetric, diagonal, triangular, orthogonal, idempotent, nilpotent
 
 ### Tier 3: advanced
 Foundations:
@@ -97,6 +97,11 @@ Foundations:
 - [ ] Rational eigenvalues, eigenspaces, algebraic vs geometric multiplicity, diagonalizability
 - [ ] Gram-Schmidt (orthogonal basis, kept exact)
 - [ ] Positive definiteness via leading principal minors
+
+Complex matrices:
+- [ ] Exact complex entries like `1/2 + 3i`, where both parts are fractions
+- [ ] The adjoint (conjugate transpose)
+- [ ] Checks: Hermitian, skew-Hermitian, unitary, normal, and whether the columns form an orthonormal basis
 
 Going further:
 - [ ] Minimal polynomial
@@ -136,6 +141,7 @@ RowReduction.hs   Elementary Row operations, REF, RREF
 MatrixOps.hs      Size validation, Determinant, Inverse, Rank, Nullity, Multiplication, Powers, Trace
 Subspaces.hs      Bases for the column, row, null and left null spaces
 Solve.hs          Solves Ax = b
+Checks.hs         Checks like symmetric, orthogonal and nilpotent
 Parser.hs         Turns typed text into fractions, rows and sizes (pure)
 Input.hs          Asks for the matrix in the terminal
 Report.hs         The Report type, and analyse, which fills it in

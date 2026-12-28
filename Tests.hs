@@ -3,6 +3,7 @@ module Main (main) where
 import RowReduction
 import MatrixOps
 import Parser
+import Checks
 
 -- Prints PASS or FAIL, then the test's name.
 check :: String -> Bool -> IO ()
@@ -47,3 +48,17 @@ main = do
   check "empty matrix"      (validate [] == Left "All rows must have the same number of entries.")
   check "brackets"          (parseRational "(3)" == Nothing)
   check "hex number"        (parseRational "0x10" == Nothing)
+
+  putStrLn "--- Checks ---"
+  let plain = [[1,2],[3,4]]   -- should fail every check
+  check "diagonal"          (isDiagonal [[1,0],[0,2]] && not (isDiagonal plain))
+  check "upper triangular"  (isUpperTriangular [[1,2],[0,3]] && not (isUpperTriangular plain))
+  check "lower triangular"  (isLowerTriangular [[1,0],[2,3]] && not (isLowerTriangular plain))
+  check "upper isn't lower" (not (isLowerTriangular [[1,2],[0,3]]))
+  check "symmetric"         (isSymmetric [[1,2],[2,3]] && not (isSymmetric plain))
+  check "skew-symmetric"    (isSkewSymmetric [[0,2],[-2,0]] && not (isSkewSymmetric plain))
+  check "orthogonal"        (isOrthogonal [[3/5,4/5],[-4/5,3/5]] && not (isOrthogonal plain))
+  check "normal"            (isNormal [[1,2],[-2,1]] && not (isNormal plain))
+  check "idempotent"        (isIdempotent [[1,0],[0,0]] && not (isIdempotent plain))
+  check "nilpotent"         (isNilpotent [[0,1],[0,0]] && not (isNilpotent plain))
+  check "not square"        (not (isIdempotent [[1,0]]))

@@ -3,6 +3,7 @@ module Render where
 import RowReduction
 import Report
 import MatrixOps
+import Data.List (intercalate)
 
 showMatrix :: Matrix -> String
 showMatrix m = unlines (map (unwords . map pad) strs)
@@ -29,6 +30,20 @@ showResult :: (a -> String) -> Either String a -> String
 showResult f (Right x)  = f x
 showResult _ (Left err) = err
 
+-- A vector, like (1, -2, 1/2).
+showVector :: [Rational] -> String
+showVector v = "(" ++ intercalate ", " (map showQ v) ++ ")"
+
+showBasis :: [[Rational]] -> String
+showBasis [] = "none (only the zero vector)"
+showBasis vs = intercalate ", " (map showVector vs)
+
+-- The names of the checks that passed.
+showProperties :: [(String, Bool)] -> String
+showProperties ps = case [ name | (name, True) <- ps ] of
+  []    -> "none"
+  names -> intercalate ", " names
+
 showInverseSteps :: Report -> String
 showInverseSteps r = case repInverse r of
   Left _  -> "None, because there's no inverse.\n"
@@ -45,6 +60,13 @@ renderReport r = unlines
   , "Columns independent: " ++ yesNo (repColsIndependent r)
   , "Rows independent: " ++ yesNo (repRowsIndependent r)
   , "Determinant: " ++ showResult showQ (repDeterminant r)
+  , "Trace: " ++ showResult showQ (repTrace r)
+  , "Properties: " ++ showProperties (repProperties r)
+  , ""
+  , "Column space basis: " ++ showBasis (repColumnSpace r)
+  , "Row space basis: " ++ showBasis (repRowSpace r)
+  , "Null space basis: " ++ showBasis (repNullSpace r)
+  , "Left null space basis: " ++ showBasis (repLeftNullSpace r)
   , ""
   , "REF steps:"
   , showSteps (repMatrix r) (repRefSteps r)

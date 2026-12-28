@@ -2,6 +2,8 @@ module Report where
 
 import RowReduction
 import MatrixOps
+import Subspaces
+import Checks
 
 data Report = Report
   { repMatrix          :: Matrix
@@ -16,6 +18,12 @@ data Report = Report
   , repColsIndependent :: Bool
   , repRowsIndependent :: Bool
   , repDeterminant     :: Either String Rational
+  , repTrace           :: Either String Rational
+  , repProperties      :: [(String, Bool)]
+  , repColumnSpace     :: [[Rational]]
+  , repRowSpace        :: [[Rational]]
+  , repNullSpace       :: [[Rational]]
+  , repLeftNullSpace   :: [[Rational]]
   , repInverse         :: Either String Matrix
   , repRref            :: Matrix
   , repRrefSteps       :: [Step]
@@ -39,9 +47,29 @@ analyse m = do
     , repColsIndependent = columnsIndependent m
     , repRowsIndependent = rowsIndependent m
     , repDeterminant     = determinant m
+    , repTrace           = trace m
+    , repProperties      = properties m
+    , repColumnSpace     = columnSpace m
+    , repRowSpace        = rowSpace m
+    , repNullSpace       = nullSpace m
+    , repLeftNullSpace   = leftNullSpace m
     , repInverse         = inverse m
     }
   where
     (refMat, refSteps)  = ref m
     (rrefMat, allSteps) = rref m
     extraSteps          = drop (length refSteps) allSteps
+
+-- Every check, with its name and whether the matrix passes it.
+properties :: Matrix -> [(String, Bool)]
+properties m =
+  [ ("diagonal",         isDiagonal m)
+  , ("upper triangular", isUpperTriangular m)
+  , ("lower triangular", isLowerTriangular m)
+  , ("symmetric",        isSymmetric m)
+  , ("skew-symmetric",   isSkewSymmetric m)
+  , ("orthogonal",       isOrthogonal m)
+  , ("normal",           isNormal m)
+  , ("idempotent",       isIdempotent m)
+  , ("nilpotent",        isNilpotent m)
+  ]
